@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repwise click prototype</title>
+<meta name="claude:search" content="A clickable phone prototype of Repwise, a strength-training app, with 15 workflows such as building a training block, logging a workout, camera form check and morning check-in. Visitors tap through Material 3 style screens on a phone frame beside a guide that lists each workflow and its steps. Similar to a Figma click-through prototype.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=block" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#E6EEF1,#0E1416);--ink:light-dark(#14211F,#E3ECEE);--mut:light-dark(#4C5E64,#A9BAC0);--card:light-dark(#FFFFFF,#182125);--line:light-dark(#C6D3D8,#2E3B40);--acc:light-dark(#1F6779,#89D0E6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.i{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;font-size:24px;line-height:1;display:inline-block;vertical-align:middle;font-variation-settings:'FILL' 0;-webkit-font-smoothing:antialiased}
+.i.f{font-variation-settings:'FILL' 1}
+</style></head><body>
+
+<style>
+.top{max-width:1240px;margin:0 auto;padding:24px 16px 8px}
+.top h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 6px;font-weight:700;color:var(--acc)}
+.top p{margin:0;color:var(--mut);max-width:70ch}
+.wrap{max-width:1240px;margin:0 auto;padding:16px;display:grid;grid-template-columns:380px minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{justify-self:center}}
+.stage{position:sticky;top:12px}
+@media(max-width:860px){.stage{position:static}}
+.dev{width:372px;max-width:100%;border-radius:36px;padding:6px;background:#11181B;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.now{margin-top:10px;text-align:center;font-size:14px;color:var(--mut)}
+</style>
+<header class="top"><h1>Repwise click prototype</h1>
+<p>Tap through the phone to run 15 workflows from the Today home screen. The guide lists each one with its path; every workflow ends on a terminal frame that shows what changed in the system.</p></header>
+
+<main class="wrap">
+<section class="stage" aria-label="Phone prototype"><div class="dev"><div id="ph"></div></div><div class="now" id="now"></div></section>
+
+<style>
+.guide h2{font-size:22px;margin:4px 0 4px}
+.guide .sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mut);margin:0 0 18px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sim{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.sim button,.wf button{font:500 14px Roboto,sans-serif;border-radius:20px;min-height:40px;padding:0 16px;cursor:pointer}
+.sim button{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.grp{font-size:15px;font-weight:700;margin:18px 0 8px;color:var(--acc)}
+.wfs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.wf{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.wf.on{outline:2px solid var(--acc)}
+.wf h3{margin:0;font-size:16px;display:flex;gap:8px;align-items:baseline}
+.wf h3 b{color:var(--acc)}
+.wf .tag{font-size:12px;font-weight:500;color:var(--mut)}
+.wf .path{font-size:13px;color:var(--mut);line-height:1.4}
+.wf button{align-self:flex-start;background:var(--acc);color:light-dark(#fff,#002833);border:0}
+button:focus-visible{outline:3px solid #F2A541;outline-offset:2px}
+</style>
+<section class="guide" aria-label="Workflow guide">
+<h2>Workflow guide</h2>
+<p class="sub">Press Start to go to Today; the entry point for that workflow pulses. Then use only the phone.</p>
+<div class="legend"><span><span class="i f" style="color:#2E8B57">check_circle</span>Terminal frame shows new system state</span><span><span class="i">progress_activity</span>Spinner = simulated back-end wait</span><span><span class="i" style="color:#B26A00">construction</span>Dashed = future build, not implemented</span></div>
+<div class="sim"><button data-sim="interrupt">Simulate: app closed mid-workout</button><button data-sim="offline">Simulate: no signal at gym</button><button data-sim="watchoff">Simulate: watch disconnected</button><button data-sim="reset">Reset prototype</button></div>
+<div id="wfs"></div>
+</section>
+</main>
+
+<style>
+/* ---------- phone app (Material 3) ---------- */
+#ph{--p:#1F6779;--onp:#fff;--pc:#ADECFF;--onpc:#001F27;--sc2:#CFE6F1;--onsc2:#071E26;--t:#8A5100;--tc:#FFDCBE;--ontc:#2C1600;--er:#BA1A1A;--erc:#FFDAD6;--oerc:#410002;--ok:#2E6C3A;--okc:#B1F1B6;--onokc:#002109;--s:#F6FAFD;--s1:#F0F4F7;--s2:#EAEEF1;--s3:#E4E9EC;--s4:#DFE3E6;--on:#171C1F;--onv:#40484C;--ol:#70787D;--olv:#C0C8CC;--inv:#2C3134;--oninv:#EDF1F4;--invp:#89D0E6;--fs:1;
+ width:360px;max-width:100%;height:760px;border-radius:30px;overflow:hidden;position:relative;background:var(--s);color:var(--on);display:flex;flex-direction:column;font-size:calc(14px*var(--fs))}
+#ph.dk{--p:#89D0E6;--onp:#003543;--pc:#004E5F;--onpc:#ADECFF;--sc2:#344A52;--onsc2:#CFE6F1;--t:#FFB870;--tc:#693C00;--ontc:#FFDCBE;--er:#FFB4AB;--erc:#93000A;--oerc:#FFDAD6;--ok:#96D59B;--okc:#145226;--onokc:#B1F1B6;--s:#0F1417;--s1:#171C1F;--s2:#1B2023;--s3:#252B2E;--s4:#303639;--on:#DEE3E6;--onv:#C0C8CC;--ol:#8A9296;--olv:#40484C;--inv:#DEE3E6;--oninv:#2C3134;--invp:#1F6779}
+#ph.hc{--onv:#000;--ol:#000;--olv:#555;--s4:#fff;--s3:#fff;--s2:#fff}
+#ph.lg{--fs:1.2}
+.sb{height:28px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:13px;font-weight:500}
+.sb .i{font-size:16px}
+.tb{height:56px;flex:none;display:flex;align-items:center;gap:2px;padding:0 4px}
+.tb .t{flex:1;font-size:calc(20px*var(--fs));padding-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:48px;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;color:var(--onv);cursor:pointer;flex:none}
+.ib:hover{background:var(--s3)}
+.bd{flex:1;overflow-y:auto;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.nb{height:76px;flex:none;background:var(--s2);display:flex;padding-top:10px}
+.nb div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:500;color:var(--onv);cursor:pointer}
+.nb .ind{width:60px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center}
+.nb .on .ind{background:var(--sc2);color:var(--onsc2)}.nb .on{color:var(--on)}
+.c{border-radius:14px;padding:14px 16px}
+.c.f{background:var(--s4)}.c.e{background:var(--s1);box-shadow:0 1px 3px rgba(0,0,0,.18)}.c.o{border:1px solid var(--olv)}
+.c.w{background:var(--tc);color:var(--ontc)}.c.g{background:var(--okc);color:var(--onokc)}.c.r{background:var(--erc);color:var(--oerc)}.c.p{background:var(--pc);color:var(--onpc)}
+.row{display:flex;align-items:center;gap:12px}.col{display:flex;flex-direction:column;gap:8px}.gr{flex:1}
+.lab{font-size:calc(11px*var(--fs));font-weight:500;letter-spacing:.4px;color:var(--onv)}
+.h{font-size:calc(22px*var(--fs));line-height:1.25}.h2{font-size:calc(16px*var(--fs));font-weight:500}
+.m{color:var(--onv)}.sm{font-size:calc(12px*var(--fs))}
+.btn{min-height:40px;border-radius:20px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:500;cursor:pointer;border:0;font:inherit;font-weight:500;white-space:nowrap}
+.btn.fi{background:var(--p);color:var(--onp)}.btn.to{background:var(--sc2);color:var(--onsc2)}.btn.ou{border:1px solid var(--ol);color:var(--p);background:none}.btn.tx{color:var(--p);background:none;padding:0 10px}
+.btn.lg{min-height:56px;border-radius:28px;font-size:calc(16px*var(--fs));width:100%}
+.btn.dis{opacity:.38;pointer-events:none}
+.chip{min-height:34px;border-radius:8px;border:1px solid var(--ol);padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-weight:500;color:var(--onv);cursor:pointer}
+.chip.on{background:var(--sc2);color:var(--onsc2);border-color:transparent}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:flex;border:1px solid var(--ol);border-radius:20px;overflow:hidden;min-height:40px}
+.seg div{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;font-weight:500;border-left:1px solid var(--ol);cursor:pointer;padding:0 6px;white-space:nowrap}
+.seg div:first-child{border-left:0}.seg .on{background:var(--sc2);color:var(--onsc2)}
+.li{display:flex;align-items:center;gap:14px;min-height:56px;padding:6px 4px;cursor:pointer;border-radius:10px}
+.li:hover{background:var(--s2)}
+.bi{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--s3)}
+.dots{display:flex;gap:6px}.dots div{flex:1;height:8px;border-radius:4px;background:var(--s4)}.dots .on{background:var(--p)}
+.step{display:flex;align-items:center;padding:6px 6px 6px 14px;border-radius:14px;background:var(--s4)}
+.step .v{flex:1;text-align:center;font-size:calc(30px*var(--fs));font-variant-numeric:tabular-nums}
+.step .ib{background:var(--s1);color:var(--on)}
+.tf{border:1px solid var(--ol);border-radius:6px;min-height:52px;display:flex;align-items:center;gap:10px;padding:0 14px;position:relative}
+.tf input{flex:1;border:0;background:none;font:inherit;font-size:16px;color:var(--on);outline:0;min-height:44px}
+.tf .tl{position:absolute;top:-9px;left:10px;background:var(--s);padding:0 4px;font-size:12px;color:var(--onv)}
+.tf:focus-within{border:2px solid var(--p)}
+.fut{border:1.5px dashed #B26A00!important;position:relative;opacity:.8}
+.fut::after{content:"Future";position:absolute;top:-8px;right:8px;background:#B26A00;color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px}
+.pulse{animation:pu 1.2s ease-in-out infinite;outline:3px solid #F2A541;outline-offset:2px}
+@keyframes pu{50%{outline-color:transparent}}
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.36);display:flex;flex-direction:column;justify-content:flex-end;z-index:5}
+.sheet>div{background:var(--s1);border-radius:28px 28px 0 0;padding:10px 16px 24px;display:flex;flex-direction:column;gap:8px;max-height:80%;overflow:auto}
+.sheet .hd{width:32px;height:4px;border-radius:2px;background:var(--onv);opacity:.4;margin:6px auto 10px}
+.dlg{position:absolute;inset:0;background:rgba(0,0,0,.36);display:flex;align-items:center;justify-content:center;z-index:5;padding:24px}
+.dlg>div{background:var(--s3);border-radius:28px;padding:22px;display:flex;flex-direction:column;gap:12px;width:100%}
+.snack{position:absolute;left:12px;right:12px;bottom:88px;background:var(--inv);color:var(--oninv);border-radius:6px;padding:12px 16px;font-size:14px;z-index:6;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.load{position:absolute;inset:0;background:color-mix(in srgb,var(--s) 88%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:8;font-weight:500}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid var(--sc2);border-top-color:var(--p);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.done{align-items:center;text-align:center;padding-top:16px}
+.done .big{width:76px;height:76px;border-radius:38px;background:var(--okc);color:var(--onokc);display:flex;align-items:center;justify-content:center}
+.done .big .i{font-size:40px}
+.chg{text-align:left;width:100%}
+.chg div{display:flex;gap:8px;align-items:flex-start;padding:4px 0}
+.cam{flex:1;background:linear-gradient(#3a4247,#1a1f22);position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:12px}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wk div{border-radius:10px;padding:8px 2px;text-align:center;font-size:11px;cursor:pointer;background:var(--s2);min-height:64px}
+.wk .tr{background:var(--pc);color:var(--onpc)}.wk .sel{outline:2px solid var(--p)}
+.ph-bar{height:10px;border-radius:5px;background:var(--s4);overflow:hidden}.ph-bar div{height:100%;background:var(--p)}
+</style>
+
+<script>
+{
+const ph = document.getElementById("ph");
+const I = (n, f = "", st = "") => `<span class="i ${f}" style="${st}">${n}</span>`;
+const DEF = () => ({ scr: "today", hist: [], goal: "Strength", days: ["Mon", "Wed", "Thu", "Sat"], conf: false, wfix: false, block: false,
+  set: 1, w: 155, reps: 6, rpe: 8, ex: "Bench press", sug: false, sessDone: false, interrupted: false, offline: false, watch: true,
+  fc: 0, flag: "", ov: false, fix: 1, goalSet: false, ci: false, opt: 1, sore: ["Quads"], energy: 2, today: "Upper A",
+  q: "", added: false, moveTo: "Sat", moved: false, gyms: ["Campus Rec"], tpl: 1, eq: ["Dumbbells", "Bench", "Pull-up bar"], fixed: false, editReps: 5,
+  inv: "coach.dana@example.com", perm: 0, acc: [true, true], shared: false, obGoal: 0, obDays: 1, onboard: false,
+  size: 1, theme: 0, units: 0, hap: true, applied: false, snack: "", hint: "", wf: 0 });
+let S = DEF();
+const u = lb => S.units ? Math.round(lb * 0.4536) + " kg" : lb + " lb";
+
+const SB = () => `<div class="sb"><span>7:02</span><span>${S.offline ? I("signal_cellular_nodata") : I("signal_cellular_alt")} ${I("wifi")} ${I("battery_full")}</span></div>`;
+const TB = (t, back = true, acts = "") => `<div class="tb">${back ? `<div class="ib" data-back aria-label="Back" role="button" tabindex="0">${I("arrow_back")}</div>` : ""}<div class="t" style="${back ? "" : "padding-left:12px"}">${t}</div>${acts}</div>`;
+const NB = a => `<nav class="nb">${[["today", "today", "Today"], ["calendar_month", "plan", "Plan"], ["fitness_center", "train", "Train"], ["monitoring", "progress", "Progress"], ["person", "profile", "Profile"]].map(([ic, id, l]) => `<div class="${a === id ? "on" : ""}" data-tab="${id}" role="button" tabindex="0"><div class="ind">${I(ic, a === id ? "f" : "")}</div>${l}</div>`).join("")}</nav>`;
+const DONE = (title, sub, changes, wfName) => `<div class="bd done col"><div class="big">${I("check_circle", "f")}</div><div class="h">${title}</div><div class="m">${sub}</div>
+  <div class="c o chg"><div class="lab">WHAT CHANGED IN THE SYSTEM</div>${changes.map(c => `<div>${I("arrow_right_alt", "", "font-size:20px;color:var(--p)")}<span>${c}</span></div>`).join("")}</div>
+  <div class="sm m">${wfName} complete · terminal frame</div>
+  <div class="btn fi lg" data-go="today" data-clear>Back to Today</div></div>`;
+const FUT = (label, html, cls = "") => `<div class="${cls} fut" data-future="${label}">${html}</div>`;
+
+// ---------- screens: [name, html]
+const SC = {
+today: () => ["Today (home)", SB() + TB("Today", false, `<div class="ib" data-go="search" data-h="w6" aria-label="Search" role="button" tabindex="0">${I("search")}</div>${FUT("Notifications", `<div class="ib">${I("notifications")}</div>`)}`) + `<div class="bd">
+  ${S.interrupted ? `<div class="c w row" data-go="resume" data-h="w8" role="button" tabindex="0">${I("pause_circle", "f")}<div class="gr"><div class="h2">Resume ${S.today}</div><div class="sm">Stopped at set 3 · 9 min ago</div></div>${I("chevron_right")}</div>` : ""}
+  ${!S.block ? `<div class="c w row">${I("event_upcoming")}<div class="gr"><div class="h2">Block ends in 3 days</div><div class="sm">Plan the next 4 weeks</div></div><div class="btn tx" style="color:var(--ontc)" data-go="w1goal" data-h="w1">Create</div></div>` : `<div class="c g row">${I("check_circle", "f")}<div class="gr"><div class="h2">New block starts Mon</div><div class="sm">${S.goal} · ${S.days.length} days/week</div></div></div>`}
+  ${!S.ci ? `<div class="c f row">${I("bedtime")}<div class="gr"><div class="h2">Morning check-in</div><div class="sm m">30 seconds · adjusts today</div></div><div class="btn to" data-go="ci1" data-h="w5">Check in</div></div>` : `<div class="c f row">${I("bedtime")}<div class="gr"><div class="h2">Readiness 48 · Moderate</div><div class="sm m">Checked in at 7:01</div></div></div>`}
+  <div class="c e col"><div class="row"><div class="lab gr">TODAY${S.ci ? " · SWAPPED" : ""}</div>${S.offline ? `<span class="chip" style="min-height:26px;font-size:12px">${I("cloud_off", "", "font-size:16px")}Offline</span>` : ""}</div>
+    <div class="h">${S.today}</div><div class="m">${S.added ? 7 : 6} exercises · about ${S.ci ? 45 : 55} min${S.sessDone ? " · done" : ""}</div>
+    <div class="btn fi lg" data-go="sess" data-h="w2">${I("play_arrow", "f")}${S.sessDone ? "Start again" : "Start session"}</div></div>
+  ${S.goalSet ? `<div class="c o row">${I("flag", "f")}<div class="gr"><div class="h2">Goal: 185 lb bench by Dec 15</div><div class="sm m">On track</div></div></div>` : `<div class="c o row" data-go="prog1" data-h="w4" role="button" tabindex="0">${I("trending_flat")}<div class="gr"><div class="h2">Bench press flat for 3 weeks</div><div class="sm m">See why</div></div>${I("chevron_right")}</div>`}
+  <div class="c o row" data-go="fc1" data-h="w3" role="button" tabindex="0">${I("videocam")}<div class="gr"><div class="h2">Form check</div><div class="sm m">Last: Back squat, 6 days ago</div></div>${I("chevron_right")}</div>
+</div>` + NB("today")],
+
+// W1 create block
+w1goal: () => ["Create block · goal", SB() + TB("Create block · 1 of 3") + `<div class="bd"><div class="h">What's the goal for this block?</div>
+  ${[["fitness_center", "Strength", "Heavier top sets, lower reps"], ["exercise", "Hypertrophy", "More volume, moderate weight"], ["directions_run", "Endurance", "Higher reps, short rest"], ["self_improvement", "General", "Balanced mix"]].map(([ic, t, d]) => `<div class="c ${S.goal === t ? "p" : "o"} row" data-do="goal:${t}" role="button" tabindex="0">${I(ic, S.goal === t ? "f" : "")}<div class="gr"><div class="h2">${t}</div><div class="sm">${d}</div></div>${I(S.goal === t ? "check_circle" : "radio_button_unchecked", S.goal === t ? "f" : "")}</div>`).join("")}
+  <div style="flex:1"></div><div class="btn fi lg" data-go="w1sched">Next</div></div>`],
+w1sched: () => ["Create block · schedule", SB() + TB("Create block · 2 of 3") + `<div class="bd">
+  <div class="c f sm row">${I("summarize", "", "font-size:18px")}${S.goal} · ${S.days.length} days · 60 min</div>
+  <div class="h2">Training days</div><div class="chips">${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => `<div class="chip ${S.days.includes(d) ? "on" : ""}" data-do="day:${d}" ${d === "Wed" && !S.conf && S.days.includes("Wed") ? 'style="background:var(--tc);color:var(--ontc)"' : ""}>${S.days.includes(d) ? I(d === "Wed" && !S.conf ? "warning" : "check", "", "font-size:18px") : ""}${d}</div>`).join("")}</div>
+  ${S.days.includes("Wed") && !S.conf ? `<div class="c w col"><div class="row sm">${I("warning", "", "font-size:18px")}<b>Wed 6–8 pm overlaps “CS 456 Lab”</b></div><div class="btn" style="background:var(--t);color:#fff;align-self:flex-start" data-do="conf">Move to Wed 7 am</div></div>` : S.conf ? `<div class="c g sm row">${I("check", "", "font-size:18px")}Wed moved to 7 am. No calendar conflicts.</div>` : ""}
+  <div class="h2">Session length</div><div class="seg"><div>45</div><div class="on">${I("check", "", "font-size:18px")}60</div><div>75</div><div>90</div></div>
+  ${FUT("Import class schedule", `<div class="c o row sm">${I("upload_file")}Import class schedule from Canvas</div>`)}
+  <div style="flex:1"></div><div class="btn fi lg ${S.days.includes("Wed") && !S.conf ? "dis" : ""}" data-go="w1rev" data-load="Generating your 4-week block…">Generate block</div></div>`],
+w1rev: () => ["Create block · review", SB() + TB("Review block") + `<div class="bd">
+  ${S.wfix ? `<div class="c g sm row">${I("check_circle", "f", "font-size:18px")}No warnings. Ready to activate.</div>` : `<div class="c w col"><div class="row sm">${I("warning", "", "font-size:18px")}<b>Week 2: lower body Thu and Fri back to back</b></div><div class="btn" style="background:var(--t);color:#fff;align-self:flex-start" data-do="wfix">Move Fri session to Sat</div></div>`}
+  ${[1, 2, 3, 4].map(w => `<div><div class="lab">WEEK ${w}${w === 4 ? " · DELOAD" : ""}</div><div class="wk" style="grid-template-columns:repeat(4,minmax(0,1fr))">${["Mon Upper A", "Wed Lower A", "Thu Upper B", (w === 2 && !S.wfix ? "Fri" : "Sat") + " Lower B"].map(x => { const bad = w === 2 && !S.wfix && x.startsWith("Fri"); return `<div class="${bad ? "" : "tr"}" style="${bad ? "background:var(--tc);color:var(--ontc)" : ""}"><b>${x.split(" ")[0]}</b><br>${x.split(" ").slice(1).join(" ")}</div>`; }).join("")}</div></div>`).join("")}
+  <div class="btn fi lg ${S.wfix ? "" : "dis"}" data-go="w1dlg">Activate block</div></div>`],
+w1dlg: () => { const b = SC.w1rev(); return ["Create block · confirm", b[1] + `<div class="dlg"><div><div class="h">Activate this block?</div><div class="m">It replaces your current plan on Mon, Nov 23. 16 sessions will be scheduled.</div><div class="row">${I("check_box", "f", "color:var(--p)")}Add sessions to my calendar</div><div class="row" style="justify-content:flex-end"><div class="btn tx" data-back>Cancel</div><div class="btn fi" data-do="activate" data-go="w1done" data-load="Saving plan and calendar events…">Activate</div></div></div></div>`]; },
+w1done: () => ["Create block · done", SB() + TB("Block activated", false) + DONE("Block activated", `${S.goal} · starts Mon, Nov 23`, ["Plan state: Draft → Active", "16 sessions added to Google Calendar", "Today banner replaced with new block start"], "W1 Create a training block")],
+
+// W2 log session
+sess: () => ["Session · log set", SB() + TB(`${S.today} · 12:40`, true, `<div class="ib" data-go="sum" data-load="Saving session…" aria-label="Finish" role="button" tabindex="0">${I("stop_circle")}</div>`) + `<div class="bd">
+  ${S.offline ? `<div class="c f sm row">${I("cloud_off", "", "font-size:18px")}No signal. Sets are saved on this phone.</div>` : ""}
+  ${!S.watch ? `<div class="c r sm row" data-go="dev1" role="button" tabindex="0">${I("watch_off", "", "font-size:18px")}Watch disconnected · tap to reconnect</div>` : ""}
+  <div class="row"><div class="gr"><div class="lab">EXERCISE 1 OF 6</div><div class="h">${S.ex}</div></div><div class="btn ou" data-go="swap">${I("swap_horiz", "", "font-size:18px")}Swap</div></div>
+  <div class="dots">${[1, 2, 3, 4].map(i => `<div class="${i < S.set ? "on" : ""}"></div>`).join("")}</div><div class="lab">SET ${Math.min(S.set, 4)} OF 4</div>
+  <div class="step"><div class="lab" style="width:60px">WEIGHT</div><div class="ib" data-do="w:-5">${I("remove")}</div><div class="v">${u(S.w)}</div><div class="ib" data-do="w:5">${I("add")}</div></div>
+  <div class="step"><div class="lab" style="width:60px">REPS</div><div class="ib" data-do="r:-1">${I("remove")}</div><div class="v">${S.reps}</div><div class="ib" data-do="r:1">${I("add")}</div></div>
+  <div class="lab">HOW HARD? (RPE)</div><div class="row" style="gap:6px">${[6, 7, 8, 9, 10].map(n => `<div class="chip ${S.rpe === n ? "on" : ""}" style="flex:1;justify-content:center;min-height:48px;padding:0" data-do="rpe:${n}">${n}</div>`).join("")}</div>
+  <div style="flex:1"></div>
+  ${S.set > 4 ? `<div class="c f sm">Exercises 2–6 use these same screens (implied).</div><div class="btn fi lg" data-go="sum" data-load="Saving session…">Finish session</div>` : `<div class="btn fi lg" data-do="log" style="min-height:64px">${I("check", "f")}Log set</div>`}
+  </div>`],
+swap: () => { const b = SC.sess(); return ["Session · swap sheet", b[1] + `<div class="sheet"><div><div class="hd"></div><div class="h">Swap ${S.ex.toLowerCase()}</div><div class="sm m">Same muscles · free right now first</div>
+  ${[["DB bench press", "4 × 8 @ 55 lb DBs", "Free now"], ["Machine chest press", "4 × 8 @ 120 lb", "Free now"], ["Incline bench press", "4 × 6 @ 135 lb", "In use"]].map(([t, d, tag]) => `<div class="li" ${tag === "In use" ? "" : `data-do="ex:${t}" data-back`} style="${tag === "In use" ? "opacity:.5;cursor:default" : ""}"><div class="bi">${I("fitness_center")}</div><div class="gr"><div>${t}</div><div class="sm m">${d}</div></div><span class="sm" style="color:${tag === "In use" ? "var(--er)" : "var(--ok)"};font-weight:500">${tag}</span></div>`).join("")}
+  <div class="btn tx" style="align-self:flex-start" data-go="search">${I("search", "", "font-size:18px")}Search all exercises</div><div class="btn tx" style="align-self:flex-start" data-back>Cancel</div></div></div>`]; },
+rest: () => ["Session · rest", SB() + TB(`${S.today} · rest`) + `<div class="bd" style="align-items:center">
+  <div style="width:180px;height:180px;border-radius:50%;background:conic-gradient(var(--p) 0 62%,var(--sc2) 62%);display:flex;align-items:center;justify-content:center;margin-top:10px"><div style="width:158px;height:158px;border-radius:50%;background:var(--s);display:flex;flex-direction:column;align-items:center;justify-content:center"><div style="font-size:40px">1:14</div><div class="lab">REST</div></div></div>
+  <div class="sm m row">${I(S.watch ? "watch" : "watch_off", "", "font-size:18px")}${S.watch ? "Watch will buzz at 0:10" : "Watch off: phone will vibrate instead"}</div>
+  ${S.rpe >= 9 && !S.sug ? `<div class="c w col" style="width:100%"><div class="h2 row">${I("lightbulb", "", "font-size:20px")}Last set felt hard (RPE ${S.rpe})</div><div>Try ${u(S.w - 5)} for the next set?</div><div class="row"><div class="btn" style="background:var(--t);color:#fff" data-do="sug">Apply −5 lb</div><div class="btn tx" style="color:var(--ontc)" data-do="nosug">Keep</div></div></div>` : ""}
+  <div style="flex:1"></div><div class="btn fi lg" data-back>Next set</div></div>`],
+sum: () => ["Session · summary", SB() + TB("Session saved", false) + DONE("Session complete", `${S.today} · 52 min`, [`${Math.max(S.set - 1, 1)} sets of ${S.ex} logged (${S.offline ? "saved on phone, 4 sets waiting to sync" : "synced"})`, "Next session targets updated", "New PR: Barbell row 4 × 8 @ 140 lb"], "W2 Log a workout") .replace('<div class="btn fi lg" data-go="today" data-clear>Back to Today</div>', S.offline ? `<div class="btn fi lg" data-go="off2" data-load="Back online · syncing 4 sets…">${I("cloud_sync")}Back online: sync now</div>` : `<div class="tf" style="width:100%"><span class="tl">Note</span><input id="note" placeholder="Tap mic to dictate">${I("mic")}</div><div class="btn fi lg" data-go="today" data-clear>Back to Today</div>`)],
+
+// W3 form check
+fc1: () => ["Form check · choose", SB() + TB("Form check") + `<div class="bd"><div class="lab">RECENT</div>
+  ${[["Back squat", "6 days ago"], ["Deadlift", "2 weeks ago"], ["Bench press", "3 weeks ago"]].map(([t, d], i) => `<div class="li" ${i === 0 ? 'data-go="fc2" data-do="fc:0"' : ""}><div class="bi">${I("videocam")}</div><div class="gr"><div>${t}</div><div class="sm m">Last check ${d}</div></div>${I("chevron_right")}</div>`).join("")}
+  <div class="h2">Camera angle</div><div class="seg"><div class="on">${I("check", "", "font-size:18px")}Side</div><div>Front</div></div>
+  ${FUT("Video tutorials", `<div class="c o row sm">${I("smart_display")}Watch a correct example first</div>`)}</div>`],
+fc2: () => { const ok = S.fc >= 1, rec = S.fc >= 2; return [rec ? "Form check · recording" : ok ? "Form check · ready" : "Form check · framing", SB() + `<div class="tb" style="background:#1a1f22;color:#fff"><div class="ib" style="color:#fff" data-back>${I("close")}</div><div class="t">Back squat · side</div></div><div class="cam">
+  <svg viewBox="0 0 200 300" style="position:absolute;left:${ok ? 80 : 140}px;top:20px;width:200px;height:300px"><g fill="none" stroke="${rec ? "#89D0E6" : ok ? "#5BD879" : "#FF6B5F"}" stroke-width="${rec ? 3 : 6}" stroke-linecap="round"><circle cx="100" cy="40" r="22"/><path d="M100 62 L100 160 M55 95 L145 95 M100 160 L70 230 L72 290 M100 160 L130 230 L128 290"/></g></svg>
+  ${rec ? `<div style="position:absolute;top:12px;left:12px;background:#BA1A1A;color:#fff;border-radius:8px;padding:4px 10px" class="sm">● REC 00:14 · rep 3</div>` : ""}
+  <div class="c ${rec ? "" : ok ? "g" : "r"}" style="${rec ? "background:rgba(0,0,0,.6);color:#fff" : ""};position:relative"><div class="row">${I(rec ? "graphic_eq" : ok ? "check_circle" : "warning", "f", "font-size:38px")}<div><div class="h">${rec ? "Recording" : ok ? "Ready" : "Step 1 m left"}</div><div class="sm">${rec ? "Say “Stop” when done" : ok ? "Say “Start” or tap below" : "Feet are out of frame"}</div></div></div>
+  <div class="sm row" style="margin-top:6px;opacity:.85">${I("volume_up", "", "font-size:16px")}Spoken aloud · voice control on</div></div>
+  <div style="height:12px"></div>${rec ? `<div class="btn fi lg" data-go="fc3" data-load="Analyzing 5 reps…">${I("stop", "f")}“Stop”</div>` : ok ? `<div class="btn fi lg" data-do="fc:2">${I("mic", "f")}“Start”</div>` : `<div class="btn to lg" data-do="fc:1">I moved (simulate step)</div>`}</div>`]; },
+fc3: () => ["Form check · review", SB() + TB("Review · Back squat") + `<div class="bd">
+  <div style="height:170px;border-radius:14px;background:linear-gradient(#3a4247,#22282c);position:relative"><svg viewBox="0 0 320 170" style="position:absolute;inset:0;width:100%;height:100%"><g fill="none" stroke="#89D0E6" stroke-width="3"><circle cx="150" cy="34" r="13"/><path d="M150 47 L160 98 L198 114 L186 160 M160 98 L124 120 L128 160"/></g><line x1="10" y1="114" x2="310" y2="114" stroke="#FFB870" stroke-width="2" stroke-dasharray="6 5"/><text x="12" y="108" fill="#FFB870" font-size="11" font-family="Roboto">target depth</text></svg></div>
+  <div class="row" style="gap:6px">${[1, 2, 3, 4, 5].map(n => `<div class="chip" style="flex:1;justify-content:center;padding:0;min-height:44px;border:0;background:${n === 4 ? "var(--tc)" : "var(--okc)"};color:${n === 4 ? "var(--ontc)" : "var(--onokc)"}">${I(n === 4 ? "warning" : "check", "", "font-size:16px")}${n}</div>`).join("")}</div>
+  <div class="c w"><div class="h2">Rep 4: hips above parallel</div><div class="sm">About 4 cm short of the target line.</div></div>
+  ${S.flag ? `<div class="c f sm row">${I("info", "", "font-size:18px")}Marked as wrong flag. Thanks, this improves future checks.</div>` : `<div class="row"><div class="btn ou" style="flex:1" data-do="flag">Wrong flag</div><div class="btn ou" style="flex:1" data-do="fc:0" data-go="fc2">Retake</div></div>`}
+  <div class="tf"><span class="tl">Cue for next time</span><input id="cue" value="Sit back, hips to parallel">${I("mic")}</div>
+  <div class="btn fi lg" data-go="fc4" data-load="Saving clip to Back squat…">Save cue</div></div>`],
+fc4: () => ["Form check · done", SB() + TB("Saved", false) + DONE("Cue saved", "Back squat · 5 reps reviewed", ["Clip + cue attached to Back squat history", S.flag ? "Rep 4 flag sent as model feedback" : "Form score 4/5: next squat load held at 185 lb", "Video stored on this phone only"], "W3 Check form with the camera")],
+
+// W4 plateau
+prog1: () => ["Progress · chart", SB() + TB("Progress", true) + `<div class="bd">
+  <div class="tf"><span class="tl">Exercise</span>${I("search")}<input value="Bench press" id="ex4"></div>
+  <div class="seg"><div>4 wk</div><div class="on">${I("check", "", "font-size:18px")}12 wk</div><div>6 mo</div></div>
+  <div class="c o"><div class="h2">Estimated 1RM · Bench</div>${chart()}<div class="sm m row" style="flex-wrap:wrap;gap:10px"><span>— 1RM</span>${S.ov ? "<span>- - volume</span><span>··· readiness</span>" : ""}</div></div>
+  <div class="chips"><div class="chip ${S.ov ? "on" : ""}" data-do="ov">${S.ov ? I("check", "", "font-size:18px") : ""}Volume + readiness</div></div>
+  ${S.ov ? `<div class="c f sm">The flat stretch <b>lines up with</b> lower volume and lower readiness from week 9.</div>` : ""}
+  <div class="btn fi lg ${S.ov ? "" : "dis"}" data-go="prog2">See suggestions</div></div>` + NB("progress")],
+prog2: () => ["Progress · fixes", SB() + TB("Suggested fixes") + `<div class="bd"><div class="m sm">Pick one to preview. Nothing changes until you apply.</div>
+  ${[["Add a deload week", "Expected +5 lb in 3 wks"], ["Switch to 5 × 5", "Expected +8 lb in 5 wks"], ["Incline for 2 weeks", "Expected +4 lb in 4 wks"]].map(([t, d], i) => `<div class="c ${S.fix === i ? "p" : "o"} row" data-do="fix:${i}"><div class="gr"><div class="h2">${t}</div><div class="sm">${d}</div></div>${I(S.fix === i ? "check_circle" : "radio_button_unchecked", S.fix === i ? "f" : "")}</div>`).join("")}
+  <div style="flex:1"></div><div class="btn fi lg" data-go="prog3">Preview</div></div>`],
+prog3: () => ["Progress · preview", SB() + TB("Preview changes") + `<div class="bd"><div class="lab">WEEKS 3–4 · BEFORE → AFTER</div>
+  ${[["Wed", "Bench 4 × 6", "Bench 5 × 5"], ["Sat", "Incline 3 × 8", "Bench 5 × 5 light"]].map(([d, a, b]) => `<div class="row" style="gap:6px"><div class="c o sm" style="flex:1;padding:10px"><b>${d}</b> ${a}</div>${I("arrow_forward", "", "font-size:18px")}<div class="c p sm" style="flex:1;padding:10px"><b>${d}</b> ${b}</div></div>`).join("")}
+  <div class="c f"><div class="lab">NEW GOAL</div><div class="h2">185 lb by Dec 15</div><div class="sm m">Trend says 178–186 lb is realistic</div></div>
+  <div style="flex:1"></div><div class="row"><div class="btn ou" style="flex:1" data-back>Pick another</div><div class="btn fi" style="flex:1" data-do="goalSet" data-go="prog4" data-load="Updating plan…">Apply</div></div></div>`],
+prog4: () => ["Progress · done", SB() + TB("Plan updated", false) + DONE("Plan updated", "5 × 5 for weeks 3–4", ["3 sessions changed in your block", "Goal “185 lb by Dec 15” added to Today", "Undo available for 24 hours"], "W4 Diagnose a plateau")],
+
+// W5 check-in
+ci1: () => ["Check-in · inputs", SB() + TB("Morning check-in") + `<div class="bd">
+  ${S.watch ? `<div class="c f row">${I("watch")}<div class="gr"><div class="lab">FROM YOUR WATCH</div><div class="h2">Slept 5 h 40 · short</div><div class="sm m">Resting HR +6</div></div></div>` : `<div class="c r col"><div class="row sm">${I("watch_off", "", "font-size:18px")}Watch didn't sync. Set sleep manually:</div><input type="range" min="3" max="10" step=".5" value="6" id="sleep" aria-label="Hours slept" style="width:100%"><div class="sm">About 6 hours</div></div>`}
+  <div class="h2">Anything sore?</div><div class="chips">${["Quads", "Hamstrings", "Back", "Shoulders", "Chest"].map(x => `<div class="chip ${S.sore.includes(x) ? "on" : ""}" data-do="sore:${x}">${S.sore.includes(x) ? I("check", "", "font-size:18px") : ""}${x}</div>`).join("")}</div>
+  ${FUT("Body map", `<div class="c o sm row">${I("accessibility_new")}Tap-to-mark body map</div>`)}
+  <div class="h2">Energy</div><div class="row" style="gap:6px">${[1, 2, 3, 4, 5].map(n => `<div class="chip ${S.energy === n ? "on" : ""}" style="flex:1;justify-content:center;padding:0;min-height:48px" data-do="en:${n}">${n}</div>`).join("")}</div>
+  <div style="flex:1"></div><div class="btn fi lg" data-go="ci2" data-load="Calculating readiness…">See today's plan</div></div>`],
+ci2: () => ["Check-in · options", SB() + TB("Today's plan") + `<div class="bd">
+  <div class="c w col" style="align-items:center"><div class="lab" style="color:inherit">READINESS</div><div style="font-size:48px;line-height:1">48</div><div class="h2">Moderate</div><div class="sm">Short sleep and sore ${S.sore[0] ? S.sore[0].toLowerCase() : "legs"}.</div></div>
+  ${[["compress", "Lighter Lower A", "35 min · easy · no change"], ["swap_vert", "Swap with Friday's Upper B", "45 min · normal · 2 days move"], ["hotel", "Rest and reschedule", "0 min · week shifts"]].map(([ic, t, d], i) => `<div class="c ${S.opt === i ? "p" : "o"} row" data-do="opt:${i}">${I(ic)}<div class="gr"><div class="h2">${t}</div><div class="sm">${d}</div></div>${i === 0 ? '<span class="sm" style="background:var(--p);color:var(--onp);padding:2px 8px;border-radius:8px">Rec.</span>' : ""}</div>`).join("")}
+  <div class="btn fi lg" data-go="ci3">Preview week</div></div>`],
+ci3: () => ["Check-in · week preview", SB() + TB("This week") + `<div class="bd"><div class="sm m">Arrows show what moves. Recovery check passed.</div>
+  ${[["Tue", "Upper B", "from Fri"], ["Thu", "Upper A", ""], ["Fri", "Lower A", "from Tue"], ["Sat", "Lower B", ""]].map(([d, s, m]) => `<div class="c ${m ? "p" : "o"} row" style="padding:10px 14px"><b style="width:36px">${d}</b><div class="gr">${s}</div>${m ? `<span class="sm row" style="gap:2px">${I("swap_vert", "", "font-size:16px")}${m}</span>` : ""}</div>`).join("")}
+  <div style="flex:1"></div><div class="row"><div class="btn ou" style="flex:1" data-back>Pick again</div><div class="btn fi" style="flex:1" data-do="ci" data-go="ci4" data-load="Updating today and watch…">Update today</div></div></div>`],
+ci4: () => ["Check-in · done", SB() + TB("Today updated", false) + DONE("Today updated", "Readiness 48 · swapped sessions", ["Today's session: Lower A → Upper B", "Lower A moved to Friday", S.watch ? "Watch face updated" : "Watch will update on next sync"], "W5 Morning check-in")],
+
+// W6 search (Victor)
+search: () => ["Search", SB() + TB("Search exercises") + `<div class="bd">
+  <div class="tf"><span class="tl">Exercise or muscle</span>${I("search")}<input id="q" value="${S.q}" placeholder="e.g. bench" data-in="q"></div>
+  <div class="lab">MUSCLE GROUPS</div><div class="chips">${["Chest", "Back", "Legs", "Shoulders", "Arms"].map(x => `<div class="chip ${x === "Chest" ? "on" : ""}">${x}</div>`).join("")}</div>
+  <div class="lab">${S.q ? "RESULTS" : "RECENT"}</div>
+  ${[["Incline dumbbell press", "Chest · dumbbells"], ["Bench press", "Chest · barbell"], ["Cable fly", "Chest · cable"]].filter(([t]) => !S.q || t.toLowerCase().includes(S.q.toLowerCase())).map(([t, d]) => `<div class="li" data-go="ex1"><div class="bi">${I("fitness_center")}</div><div class="gr"><div>${t}</div><div class="sm m">${d}</div></div>${I("chevron_right")}</div>`).join("") || `<div class="c f sm">No match. ${FUT("Custom exercise", `<span>Add a custom exercise</span>`, "btn tx")}</div>`}</div>`],
+ex1: () => ["Search · exercise", SB() + TB("Incline dumbbell press") + `<div class="bd">
+  <div class="c f row">${I("fitness_center")}<div class="gr"><div class="lab">BEST</div><div class="h2">4 × 10 @ 50 lb DBs</div><div class="sm m">Last done 9 days ago</div></div></div>
+  <div class="lab">HISTORY</div>${[["Dec 7", "4 × 10 @ 50 lb"], ["Nov 30", "4 × 9 @ 50 lb"], ["Nov 23", "3 × 10 @ 45 lb"]].map(([d, v]) => `<div class="row sm" style="padding:6px 0;border-bottom:1px solid var(--olv)"><span class="gr">${d}</span>${v}</div>`).join("")}
+  <div class="row"><div class="btn ou" style="flex:1" data-go="fc1">${I("videocam", "", "font-size:18px")}Form check</div></div>
+  <div style="flex:1"></div><div class="btn fi lg" data-do="added" data-go="ex2" data-load="Adding to today…">${I("add", "", "font-size:20px")}Add to today's session</div></div>`],
+ex2: () => ["Search · done", SB() + TB("Added", false) + DONE("Added to today", "Incline dumbbell press · 3 × 10", [`${S.today} now has 7 exercises`, "Session time estimate +8 min", "Exercise saved to Recent searches"], "W6 Search for an exercise (peer: Victor)")],
+
+// W7 week view (Victor)
+plan: () => ["Plan · week view", SB() + TB("Plan", false, `<div class="ib" data-go="share1" data-h="w13" aria-label="Share" role="button" tabindex="0">${I("share")}</div>`) + `<div class="bd">
+  <div class="row"><div class="h2 gr">Week 3 · Dec 14–20</div>${I("chevron_left")}${I("chevron_right")}</div>
+  <div class="wk">${[["Mon", "Upper A"], ["Tue", ""], ["Wed", "Lower A"], ["Thu", S.moved ? "" : "Lower B"], ["Fri", "Upper B"], ["Sat", S.moved ? "Lower B" : ""], ["Sun", ""]].map(([d, s]) => `<div class="${s ? "tr" : ""}" ${d === "Thu" && !S.moved ? 'data-go="day" data-h="w7"' : ""}><b>${d}</b><br>${s || "Rest"}</div>`).join("")}</div>
+  ${S.moved ? `<div class="c g sm row">${I("check", "", "font-size:18px")}Lower B moved to Sat · 48 h recovery OK</div>` : `<div class="sm m">Tap a training day to view or move it.</div>`}
+  <div class="li" data-go="w1goal">${I("add_circle")}<div class="gr">Create a new block</div>${I("chevron_right")}</div>
+  <div class="li" data-go="share1">${I("group_add")}<div class="gr">Share plan with a coach</div>${I("chevron_right")}</div>
+  ${FUT("Export to PDF", `<div class="li">${I("picture_as_pdf")}<div class="gr">Export plan as PDF</div></div>`)}
+  </div>` + NB("plan")],
+day: () => ["Plan · day", SB() + TB("Thu · Lower B") + `<div class="bd">
+  <div class="c e col"><div class="lab">THURSDAY · 60 MIN</div><div class="h">Lower B</div>${["Romanian deadlift 4 × 8", "Split squat 3 × 10", "Leg curl 3 × 12", "Calf raise 4 × 12"].map(x => `<div class="sm row">${I("fiber_manual_record", "f", "font-size:8px")}${x}</div>`).join("")}</div>
+  <div class="row"><div class="btn ou" style="flex:1" data-go="sess">Start now</div><div class="btn fi" style="flex:1" data-go="move">Move</div></div></div>`],
+move: () => ["Plan · move session", SB() + TB("Move Lower B") + `<div class="bd"><div class="h2">Move to</div>
+  <div class="chips">${["Fri", "Sat", "Sun"].map(d => `<div class="chip ${S.moveTo === d ? "on" : ""}" data-do="mv:${d}">${d}</div>`).join("")}</div>
+  ${S.moveTo === "Fri" ? `<div class="c w sm row">${I("warning", "", "font-size:18px")}Fri already has Upper B. Two sessions in one day.</div>` : `<div class="c g sm row">${I("check", "", "font-size:18px")}48 h since Lower A on Wed · recovery OK</div>`}
+  <div class="row">${I("check_box", "f", "color:var(--p)")}Update calendar event</div>
+  <div style="flex:1"></div><div class="btn fi lg ${S.moveTo === "Fri" ? "dis" : ""}" data-do="moved" data-go="wkdone" data-load="Checking recovery and calendar…">Move to ${S.moveTo}</div></div>`],
+wkdone: () => ["Plan · done", SB() + TB("Session moved", false) + DONE("Session moved", `Lower B: Thu → ${S.moveTo}`, ["Week 3 schedule updated", "Calendar event moved", "Recovery rule (48 h) still met"], "W7 View and edit the week (peer: Victor)")],
+
+// W8 resume
+resume: () => ["Resume · choose", SB() + TB("Resume workout") + `<div class="bd">
+  <div class="c f col"><div class="lab">STOPPED 9 MIN AGO</div><div class="h">${S.today}</div><div class="m">Bench press · set 3 of 4 next</div><div class="dots"><div class="on"></div><div class="on"></div><div></div><div></div></div></div>
+  <div class="sm m">2 sets were saved before the app closed. Nothing was lost.</div>
+  <div style="flex:1"></div><div class="btn fi lg" data-do="resume" data-go="sess">${I("play_arrow", "f")}Resume at set 3</div><div class="btn ou lg" data-do="endres" data-go="resdone" data-load="Saving 2 sets…">End and save</div></div>`],
+resdone: () => ["Resume · done", SB() + TB("Saved", false) + DONE("Workout saved", "Ended early after 2 sets", ["2 sets of Bench press saved", "Remaining exercises moved to next Upper A", "Resume card removed from Today"], "W8 Resume an interrupted workout")],
+
+// profile hub
+profile: () => ["Profile", SB() + TB("Profile", false) + `<div class="bd">
+  <div class="row"><div class="bi" style="width:56px;height:56px;border-radius:28px;background:var(--pc)">${I("person", "f")}</div><div><div class="h2">Muhammad</div><div class="sm m">Strength · week 3 of 4</div></div></div>
+  ${[["watch", "Devices", "dev1", "w9", S.watch ? "Watch connected" : "Watch disconnected"], ["fitness_center", "Equipment & gyms", "eq1", "w11", S.gyms.join(", ")], ["history", "Workout history", "hist1", "w12", "42 sessions"], ["settings", "Settings & accessibility", "set1", "w15", "Units, text size, theme, haptics"], ["school", "Replay setup", "ob1", "w14", "First-time setup and tour"]].map(([ic, t, go, h, d]) => `<div class="li" data-go="${go}" data-h="${h}"><div class="bi">${I(ic)}</div><div class="gr"><div>${t}</div><div class="sm m">${d}</div></div>${I("chevron_right")}</div>`).join("")}
+  ${FUT("Nutrition", `<div class="li"><div class="bi">${I("restaurant")}</div><div class="gr">Nutrition</div></div>`)}
+  ${FUT("Achievements", `<div class="li"><div class="bi">${I("military_tech")}</div><div class="gr">Achievements</div></div>`)}
+  </div>` + NB("profile")],
+train: () => ["Train", SB() + TB("Train", false, `<div class="ib" data-go="search" aria-label="Search">${I("search")}</div>`) + `<div class="bd">
+  ${[["play_circle", "Start today's session", S.today, "sess"], ["videocam", "Form check", "Record and review a set", "fc1"], ["search", "Search exercises", "Find any exercise", "search"]].map(([ic, t, d, g]) => `<div class="li" data-go="${g}"><div class="bi">${I(ic)}</div><div class="gr"><div>${t}</div><div class="sm m">${d}</div></div>${I("chevron_right")}</div>`).join("")}
+  ${FUT("Guided warm-up", `<div class="li"><div class="bi">${I("self_improvement")}</div><div class="gr">Guided warm-up</div></div>`)}</div>` + NB("train")],
+
+// W9 watch
+dev1: () => ["Devices", SB() + TB("Devices") + `<div class="bd">
+  <div class="c ${S.watch ? "g" : "r"} row">${I(S.watch ? "watch" : "watch_off")}<div class="gr"><div class="h2">Pixel Watch</div><div class="sm">${S.watch ? "Connected · 64% battery" : "Disconnected since 6:58"}</div></div></div>
+  ${S.watch ? `<div class="sm m">Use “Simulate: watch disconnected” in the guide to try reconnecting.</div>` : `<div class="btn fi lg" data-go="dev2" data-load="Searching for your watch…">${I("bluetooth_searching")}Reconnect watch</div><div class="btn tx" data-back>Continue phone-only</div>`}
+  ${FUT("RepClip pairing", `<div class="c o row">${I("sensors")}<div class="gr"><div class="h2">RepClip collar</div><div class="sm m">Concept device from Accommodations</div></div></div>`)}</div>`],
+dev2: () => ["Devices · confirm", SB() + TB("Pair watch") + `<div class="bd" style="align-items:center;text-align:center"><div class="bi" style="width:80px;height:80px;border-radius:40px;background:var(--pc);margin-top:20px">${I("watch", "f", "font-size:40px")}</div>
+  <div class="h">Pixel Watch found</div><div class="m">Check that the same code shows on your watch.</div><div style="font-size:40px;letter-spacing:8px;font-variant-numeric:tabular-nums">4821</div>
+  <div style="flex:1"></div><div class="btn fi lg" data-do="watchon" data-go="dev3" data-load="Connecting…">Codes match: connect</div><div class="btn tx" data-back>Cancel</div></div>`],
+dev3: () => ["Devices · done", SB() + TB("Connected", false) + DONE("Watch connected", "Pixel Watch · 64%", ["Rest-timer buzz and haptic cues restored", "Overnight sleep data will sync again", "Session banner “Watch disconnected” cleared"], "W9 Pair or reconnect the watch")],
+
+// W10 offline
+off2: () => ["Offline sync · conflict", SB() + TB("Sync") + `<div class="bd"><div class="c w col"><div class="h2 row">${I("sync_problem")}Plan changed on your laptop</div><div class="sm">At 9:14 you edited week 4 on your laptop while this workout was offline.</div></div>
+  <div class="c o col"><div class="lab">THIS PHONE</div><div>4 logged sets of ${S.ex}</div></div><div class="c o col"><div class="lab">LAPTOP</div><div>Week 4 deload moved to Sat</div></div>
+  <div class="sm m">Logged sets always win. Future plan changes from the laptop are kept.</div>
+  <div style="flex:1"></div><div class="btn fi lg" data-do="online" data-go="off3" data-load="Merging…">Keep both</div></div>`],
+off3: () => ["Offline sync · done", SB() + TB("Synced", false) + DONE("All synced", "Back online", ["4 offline sets uploaded", "Laptop change to week 4 kept", "Offline badge removed"], "W10 Log a workout offline")],
+
+// W11 equipment
+eq1: () => ["Equipment · gyms", SB() + TB("Equipment & gyms") + `<div class="bd">${S.gyms.map((g, i) => `<div class="c ${i === 0 ? "p" : "o"} row">${I("location_on")}<div class="gr"><div class="h2">${g}</div><div class="sm">${i === 0 ? "Active · 42 items" : "Home · " + S.eq.length + " items"}</div></div></div>`).join("")}
+  ${S.gyms.length < 2 ? `<div class="btn fi lg" data-go="eq2">${I("add")}Add a gym</div>` : ""}</div>`],
+eq2: () => ["Equipment · template", SB() + TB("Add gym · 1 of 2") + `<div class="bd"><div class="h">Start from a template</div>
+  ${[["Full gym", "All standard equipment"], ["Home: dumbbells", "Dumbbells, bench, pull-up bar"], ["Hotel gym", "Light dumbbells, machines"]].map(([t, d], i) => `<div class="c ${S.tpl === i ? "p" : "o"} row" data-do="tpl:${i}"><div class="gr"><div class="h2">${t}</div><div class="sm">${d}</div></div>${I(S.tpl === i ? "check_circle" : "radio_button_unchecked", S.tpl === i ? "f" : "")}</div>`).join("")}
+  <div style="flex:1"></div><div class="btn fi lg" data-go="eq3">Next</div></div>`],
+eq3: () => ["Equipment · edit", SB() + TB("Add gym · 2 of 2") + `<div class="bd"><div class="tf"><span class="tl">Gym name</span><input id="gym" value="Home garage"></div>
+  <div class="h2">Equipment (tap to change)</div><div class="chips">${["Dumbbells", "Bench", "Pull-up bar", "Barbell", "Rack", "Bands", "Kettlebell"].map(x => `<div class="chip ${S.eq.includes(x) ? "on" : ""}" data-do="eq:${x}">${S.eq.includes(x) ? I("check", "", "font-size:18px") : ""}${x}</div>`).join("")}</div>
+  <div class="sm m">Only edit what's different from the template.</div><div style="flex:1"></div><div class="btn fi lg" data-do="gym" data-go="eq4" data-load="Saving gym…">Save gym</div></div>`],
+eq4: () => ["Equipment · done", SB() + TB("Gym added", false) + DONE("Home garage added", `${S.eq.length} pieces of equipment`, ["New equipment profile saved", "Swap suggestions use it when you pick this gym", "Available in Create block"], "W11 Add or edit a gym")],
+
+// W12 history
+hist1: () => ["History · list", SB() + TB("Workout history") + `<div class="bd">${[["Today", "Upper A", "52 min"], ["Dec 14", "Lower B", "58 min"], ["Dec 12", "Upper B", "49 min"]].map(([d, t, m], i) => `<div class="li" ${i === 0 ? 'data-go="hist2"' : ""}><div class="bi">${I("event")}</div><div class="gr"><div>${t}</div><div class="sm m">${d} · ${m}</div></div>${I("chevron_right")}</div>`).join("")}
+  ${FUT("Export history", `<div class="li">${I("download")}<div class="gr">Export CSV</div></div>`)}</div>`],
+hist2: () => ["History · session", SB() + TB("Upper A · today") + `<div class="bd"><div class="lab">BENCH PRESS</div>
+  ${[1, 2, 3, 4].map(n => `<div class="li" ${n === 2 ? 'data-go="hist3"' : ""}><div class="bi">${n}</div><div class="gr">${u(155)} × ${n === 2 ? (S.fixed ? S.editReps : 6) : 6}</div>${n === 2 ? `<span class="sm" style="color:var(--p)">${S.fixed ? "Edited" : "Tap to edit"}</span>` : ""}</div>`).join("")}</div>`],
+hist3: () => { const b = SC.hist2(); return ["History · edit set", b[1] + `<div class="sheet"><div><div class="hd"></div><div class="h">Edit set 2</div>
+  <div class="step"><div class="lab" style="width:60px">REPS</div><div class="ib" data-do="er:-1">${I("remove")}</div><div class="v">${S.editReps}</div><div class="ib" data-do="er:1">${I("add")}</div></div>
+  <div class="c w sm row">${I("info", "", "font-size:18px")}This updates your progress chart and next targets.</div>
+  <div class="row"><div class="btn tx" data-back>Cancel</div><div class="gr"></div><div class="btn fi" data-do="fixed" data-go="hist4" data-load="Updating charts and targets…">Save</div></div></div></div>`]; },
+hist4: () => ["History · done", SB() + TB("Set updated", false) + DONE("Set corrected", `Bench set 2: 6 → ${S.editReps} reps`, ["Session volume recalculated", "Progress chart updated", "Next bench target adjusted"], "W12 Fix a logged set")],
+
+// W13 coach share
+share1: () => ["Share · invite", SB() + TB("Share plan") + `<div class="bd"><div class="tf"><span class="tl">Coach's email</span><input id="inv" value="${S.inv}" data-in="inv"></div>
+  <div class="h2">They can</div><div class="seg">${["Suggest changes", "View only"].map((x, i) => `<div class="${S.perm === i ? "on" : ""}" data-do="perm:${i}">${S.perm === i ? I("check", "", "font-size:18px") : ""}${x}</div>`).join("")}</div>
+  <div class="sm m">Suggestions never change your plan until you accept them.</div>
+  <div style="flex:1"></div><div class="btn fi lg" data-go="share2" data-load="Sending invite… (coach replies)">Send invite</div></div>`],
+share2: () => ["Share · review suggestions", SB() + TB("Coach suggestions") + `<div class="bd"><div class="c f row">${I("person")}<div class="gr"><div class="h2">Coach Dana accepted</div><div class="sm m">and suggested 2 changes</div></div></div>
+  ${[["Week 3 Wed", "Add 1 set to Romanian deadlift"], ["Week 4", "Make Sat a full rest day"]].map(([w, t], i) => `<div class="c o col"><div class="lab">${w}</div><div>${t}</div><div class="seg">${["Accept", "Reject"].map((x, j) => `<div class="${(S.acc[i] ? 0 : 1) === j ? "on" : ""}" data-do="acc:${i}:${j}">${x}</div>`).join("")}</div></div>`).join("")}
+  <div style="flex:1"></div><div class="btn fi lg" data-do="shared" data-go="share3" data-load="Applying changes…">Apply ${S.acc.filter(Boolean).length} accepted</div></div>`],
+share3: () => ["Share · done", SB() + TB("Plan shared", false) + DONE("Coach changes applied", `${S.acc.filter(Boolean).length} of 2 accepted`, ["Coach Dana added (suggest-only)", "Accepted changes merged into week 3–4", "Week view shows who changed what"], "W13 Share a plan with a coach")],
+
+// W14 onboarding
+ob1: () => ["Onboarding · welcome", SB() + `<div class="bd" style="align-items:center;text-align:center;justify-content:center"><div class="bi" style="width:96px;height:96px;border-radius:48px;background:var(--pc)">${I("fitness_center", "f", "font-size:48px")}</div><div class="h" style="font-size:28px">Welcome to Repwise</div><div class="m">A training plan that adapts to real life. Three questions and you're ready.</div>
+  <div style="height:40px"></div><div class="btn fi lg" data-go="ob2">Get started</div><div class="btn tx" data-do="onboard" data-go="ob4" data-load="Loading a starter plan…">Skip, use a starter plan</div></div>`],
+ob2: () => ["Onboarding · questions", SB() + TB("Setup") + `<div class="bd"><div class="h2">1. Main goal</div><div class="seg">${["Strength", "Muscle", "General"].map((x, i) => `<div class="${S.obGoal === i ? "on" : ""}" data-do="og:${i}">${x}</div>`).join("")}</div>
+  <div class="h2">2. Days per week</div><div class="seg">${[2, 3, 4, 5].map((x, i) => `<div class="${S.obDays === i ? "on" : ""}" data-do="od:${i}">${x}</div>`).join("")}</div>
+  <div class="h2">3. Where do you train?</div><div class="chips"><div class="chip on">${I("check", "", "font-size:18px")}Full gym</div><div class="chip">Home</div><div class="chip">Both</div></div>
+  <div class="sm m">Everything else is learned from your first sessions.</div><div style="flex:1"></div>
+  <div class="btn fi lg" data-go="ob3" data-load="Building your starter plan…">Build my plan</div></div>`],
+ob3: () => ["Onboarding · tour", SB() + TB("Quick tour") + `<div class="bd"><div class="c f col" style="opacity:.6"><div class="lab">TODAY</div><div class="h">Upper A</div><div class="btn fi lg" style="pointer-events:none">Start session</div></div>
+  <div class="c p col"><div class="h2 row">${I("touch_app")}Tip 1 of 2</div><div>Everything starts on Today. Tap Start session at the gym; tap Check in each morning.</div><div class="row"><div class="btn tx" style="color:var(--onpc)" data-do="onboard" data-go="ob4">Skip tour</div><div class="gr"></div><div class="btn fi" data-do="onboard" data-go="ob4">Got it</div></div></div></div>`],
+ob4: () => ["Onboarding · done", SB() + TB("Ready", false) + DONE("You're set up", `${["Strength", "Muscle", "General"][S.obGoal]} · ${[2, 3, 4, 5][S.obDays]} days/week`, ["Profile and starter plan created", "Week 1 scheduled on Today", "Tour marked as seen (replay from Profile)"], "W14 First-time setup")],
+
+// W15 settings (Ernest)
+set1: () => ["Settings", SB() + TB("Settings") + `<div class="bd">
+  <div class="lab">DISPLAY</div>
+  <div class="row"><div class="gr">Text size</div><div class="seg" style="width:170px">${["Default", "Large"].map((x, i) => `<div class="${S.size === i + 1 ? "on" : ""}" data-do="size:${i + 1}">${x}</div>`).join("")}</div></div>
+  <div class="row"><div class="gr">Theme</div><div class="seg" style="width:210px">${["Light", "Dark", "Contrast"].map((x, i) => `<div class="${S.theme === i ? "on" : ""}" data-do="theme:${i}">${x}</div>`).join("")}</div></div>
+  <div class="c o col"><div class="lab">LIVE PREVIEW</div><div class="row"><div class="gr"><div class="h2">Bench press</div><div class="sm m">Set 2 of 4</div></div><div class="h">${u(155)}</div></div><div class="sm row" style="gap:6px"><span class="chip" style="min-height:24px;background:var(--p);color:var(--onp);border:0">Action</span><span class="chip" style="min-height:24px;background:var(--tc);color:var(--ontc);border:0">Warning</span><span class="chip" style="min-height:24px;background:var(--okc);color:var(--onokc);border:0">Done</span></div></div>
+  <div class="lab">UNITS & FEEDBACK</div>
+  <div class="row"><div class="gr">Weight units</div><div class="seg" style="width:130px">${["lb", "kg"].map((x, i) => `<div class="${S.units === i ? "on" : ""}" data-do="units:${i}">${x}</div>`).join("")}</div></div>
+  <div class="row"><div class="gr">Haptic cues</div><div class="seg" style="width:130px">${["On", "Off"].map((x, i) => `<div class="${(S.hap ? 0 : 1) === i ? "on" : ""}" data-do="hap:${i}">${x}</div>`).join("")}</div></div>
+  ${FUT("Reminder schedule", `<div class="li">${I("alarm")}<div class="gr">Check-in reminder time</div></div>`)}
+  <div class="btn fi lg" data-do="apply" data-go="set2" data-load="Applying on phone, watch and laptop…">Apply</div></div>`],
+set2: () => ["Settings · done", SB() + TB("Settings applied", false) + DONE("Settings applied", "Synced to all devices", [`Text size: ${S.size === 2 ? "Large" : "Default"}`, `Theme: ${["Light", "Dark", "High contrast"][S.theme]} (same color roles everywhere)`, `Units: ${S.units ? "kg" : "lb"} · haptics ${S.hap ? "on" : "off"}`], "W15 Settings & accessibility (peer: Ernest)")],
+};
+SC.progress = SC.prog1;
+
+function chart() {
+  const b = [205, 206, 210, 214, 215, 219, 222, 224, 225, 225, 225, 226], W = 300, H = 120, x = i => 16 + i * (W - 26) / 11, y = v => H - 12 - (v - 200) * 3.6;
+  const vol = [60, 62, 64, 66, 68, 70, 70, 72, 56, 55, 54, 54], y2 = v => H - 12 - (v - 45) * 2.6;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:${H}px"><rect x="${x(8) - 6}" y="0" width="${x(11) - x(8) + 12}" height="${H}" fill="var(--tc)" opacity=".7"/><text x="${x(8)}" y="12" font-size="10" fill="var(--ontc)" font-family="Roboto">flat wk 9–12</text>
+  <polyline fill="none" stroke="var(--p)" stroke-width="2.5" points="${b.map((v, i) => `${x(i)},${y(v)}`).join(" ")}"/>${S.ov ? `<polyline fill="none" stroke="#7D5260" stroke-width="1.5" stroke-dasharray="5 3" points="${vol.map((v, i) => `${x(i)},${y2(v)}`).join(" ")}"/><polyline fill="none" stroke="var(--t)" stroke-width="1.5" stroke-dasharray="2 3" points="${vol.map((v, i) => `${x(i)},${y2(v + (i > 7 ? -6 : 8))}`).join(" ")}"/>` : ""}</svg>`;
+}
+
+// ---------- actions
+const ACT = {
+  goal: v => S.goal = v, day: d => { S.days = S.days.includes(d) ? S.days.filter(x => x !== d) : [...S.days, d]; if (d === "Wed") S.conf = false; }, conf: () => S.conf = true, wfix: () => S.wfix = true,
+  activate: () => S.block = true, w: n => S.w = Math.max(0, S.w + +n), r: n => S.reps = Math.max(1, S.reps + +n), rpe: n => S.rpe = +n,
+  log: () => { S.set++; snack(`Set ${S.set - 1} logged · ${u(S.w)} × ${S.reps}`); if (S.set <= 4) go("rest"); }, sug: () => { S.sug = true; S.w -= 5; snack("Next set: " + u(S.w)); }, nosug: () => S.sug = true,
+  ex: v => { S.ex = v; S.w = 55; snack("Swapped to " + v); }, fc: n => S.fc = +n, flag: () => S.flag = "x", ov: () => S.ov = !S.ov, fix: n => S.fix = +n, goalSet: () => S.goalSet = true,
+  sore: v => S.sore = S.sore.includes(v) ? S.sore.filter(x => x !== v) : [...S.sore, v], en: n => S.energy = +n, opt: n => S.opt = +n, ci: () => { S.ci = true; S.today = "Upper B"; },
+  added: () => S.added = true, mv: d => S.moveTo = d, moved: () => S.moved = true, resume: () => { S.interrupted = false; S.set = 3; }, endres: () => S.interrupted = false,
+  watchon: () => S.watch = true, online: () => S.offline = false, tpl: n => S.tpl = +n, eq: v => S.eq = S.eq.includes(v) ? S.eq.filter(x => x !== v) : [...S.eq, v],
+  gym: () => { if (!S.gyms.includes("Home garage")) S.gyms.push("Home garage"); }, er: n => S.editReps = Math.max(1, S.editReps + +n), fixed: () => S.fixed = true,
+  perm: n => S.perm = +n, acc: (i, j) => S.acc[+i] = +j === 0, shared: () => S.shared = true, og: n => S.obGoal = +n, od: n => S.obDays = +n, onboard: () => S.onboard = true,
+  size: n => S.size = +n, theme: n => S.theme = +n, units: n => S.units = +n, hap: n => S.hap = +n === 0, apply: () => S.applied = true,
+};
+function snack(t) { S.snack = t; }
+function go(id, clear) { if (clear) { S.hist = []; } else if (S.scr !== id) S.hist.push(S.scr); S.scr = id; }
+let loading = "";
+function render() {
+  const [name, html] = SC[S.scr]();
+  ph.className = (S.theme === 1 ? "dk " : S.theme === 2 ? "hc " : "") + (S.size === 2 ? "lg" : "");
+  ph.innerHTML = html + (S.snack ? `<div class="snack" role="status">${S.snack}</div>` : "") + (loading ? `<div class="load" role="status"><div class="spin"></div>${loading}</div>` : "");
+  document.getElementById("now").textContent = "Frame: " + name;
+  if (S.hint) { const e = ph.querySelector(`[data-h="${S.hint}"]`); if (e) { e.classList.add("pulse"); } }
+  ph.querySelectorAll("[data-in]").forEach(inp => inp.addEventListener("input", () => { S[inp.dataset.in] = inp.value; if (inp.dataset.in === "q") { render(); const n = document.getElementById("q"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }));
+  if (S.snack) { clearTimeout(render.t); render.t = setTimeout(() => { S.snack = ""; render(); }, 3200); }
+  document.querySelectorAll(".wf").forEach(w => w.classList.toggle("on", +w.dataset.n === S.wf));
+  try { window.claude?.hot?.snapshot?.(() => ({ S })); } catch (e) { }
+}
+ph.addEventListener("click", e => {
+  const el = e.target.closest("[data-go],[data-do],[data-back],[data-tab],[data-future]"); if (!el || loading) return;
+  if (el.dataset.future !== undefined && !el.dataset.go) { snack("Future build: " + el.dataset.future + " (not implemented)"); render(); return; }
+  if (el.dataset.h && el.dataset.h === S.hint) S.hint = "";
+  if (el.dataset.tab) { S.hint = ""; go(el.dataset.tab, true); render(); return; }
+  if (el.dataset.do) { const [k, ...a] = el.dataset.do.split(":"); ACT[k]?.(...a); }
+  const target = el.dataset.go, back = el.dataset.back !== undefined && !target;
+  const nav = () => { if (back) { S.scr = S.hist.pop() || "today"; } else if (target) go(target, el.dataset.clear !== undefined); render(); };
+  if (el.dataset.load && target) { loading = el.dataset.load; render(); setTimeout(() => { loading = ""; nav(); }, 1100); } else if (target || back) nav(); else render();
+});
+ph.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[role=button]")) { e.preventDefault(); e.target.click(); } });
+
+// ---------- guide
+const WF = [
+  ["Core tasks (Parts A–B)", [[1, "Create a training block", "Part A", "w1", "Today → Create → Goal → Schedule (fix conflict) → Review (fix warning) → Activate → done"],
+    [2, "Log a workout", "Part A", "w2", "Today → Start session → Log set (×4, rest between) → Swap optional → Finish → summary"],
+    [3, "Check form with the camera", "Part A", "w3", "Today → Form check → Back squat → framing → “Start/Stop” → review → Save cue → done"],
+    [4, "Diagnose a plateau", "Part A", "w4", "Today → Bench flat card → overlays → Suggestions → Preview → Apply → done"],
+    [5, "Morning check-in", "Part A", "w5", "Today → Check in → soreness/energy → options → week preview → Update today → done"]]],
+  ["From peer feedback", [[6, "Search for an exercise", "Peer: Victor", "w6", "Today → search icon → type “inc” → result → Add to today's session → done"],
+    [7, "View and edit the week", "Peer: Victor", "w7", "Plan tab → Thu → Move → Sat → done"],
+    [15, "Settings and accessibility", "Peer: Ernest (navigation, colors)", "w15", "Profile tab → Settings → text, theme, units → Apply → done (whole app updates)"]]],
+  ["From scenario development", [[8, "Resume an interrupted workout", "Scenario · start/stop", "w8", "Simulate “app closed” → Today → Resume card → Resume or End and save"],
+    [9, "Pair or reconnect the watch", "Scenario · comm. fault", "w9", "Simulate “watch disconnected” → Profile → Devices → Reconnect → confirm code → done"],
+    [10, "Log a workout offline", "Scenario · comm. fault", "w2", "Simulate “no signal” → Today → Start session → log → Finish → Sync → resolve conflict → done"],
+    [11, "Add or edit a gym", "Scenario · training", "w11", "Profile → Equipment → Add gym → template → edit equipment → Save → done"],
+    [12, "Fix a logged set", "Scenario · fault recovery", "w12", "Profile → History → today's session → set 2 → edit reps → Save → done"],
+    [13, "Share a plan with a coach", "Scenario · multi-user", "w13", "Plan tab → share icon → invite → coach suggestions → accept/reject → Apply → done"],
+    [14, "First-time setup", "Scenario · training", "w14", "Profile → Replay setup → 3 questions → Build plan → tour → done"]]],
+];
+const START = { 7: "plan", 9: "profile", 11: "profile", 12: "profile", 13: "plan", 14: "profile", 15: "profile" };
+document.getElementById("wfs").innerHTML = WF.map(([g, l]) => `<div class="grp">${g}</div><div class="wfs">${l.map(([n, t, tag, h, p]) => `<article class="wf" data-n="${n}"><h3><b>W${n}</b>${t}</h3><div class="tag">${tag}</div><div class="path">${p}</div><button data-start="${n}" data-h="${h}">Start</button></article>`).join("")}</div>`).join("");
+document.querySelector(".guide").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.sim) { const k = b.dataset.sim; if (k === "reset") { S = DEF(); } else if (k === "interrupt") { S.interrupted = true; S.hint = "w8"; S.wf = 8; } else if (k === "offline") { S.offline = true; S.hint = "w2"; S.wf = 10; } else if (k === "watchoff") { S.watch = false; S.wf = 9; }
+    go(k === "watchoff" ? "profile" : "today", true); if (k === "watchoff") S.hint = "w9"; render(); return; }
+  if (b.dataset.start) { const n = +b.dataset.start; S.wf = n; S.hint = b.dataset.h;
+    if (n === 8) S.interrupted = true; if (n === 10) S.offline = true; if (n === 9) S.watch = false; if (n === 2) S.set = 1;
+    go(START[n] || "today", true); render(); document.querySelector(".stage").scrollIntoView({ behavior: "smooth", block: "start" }); }
+});
+const boot = d => { if (d && d.S) S = Object.assign(DEF(), d.S); render(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
+</body></html>
